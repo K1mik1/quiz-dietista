@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Quiz Dietista</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface2: #334155;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --accent: #6366f1;
+  --accent2: #818cf8;
+  --green: #22c55e;
+  --red: #ef4444;
+  --orange: #f59e0b;
+  --radius: 16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* ===== HEADER ===== */
+.header {
+  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border-bottom: 1px solid var(--surface2);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header h1 { font-size: 18px; font-weight: 700; }
+.header-stats {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text2);
+}
+.header-stats span { display: flex; align-items: center; gap: 4px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot-green { background: var(--green); }
+.dot-red { background: var(--red); }
+
+/* ===== SCREENS ===== */
+.screen { display: none; }
+.screen.active { display: flex; flex-direction: column; min-height: calc(100dvh - 56px); }
+
+/* ===== HOME ===== */
+#home { padding: 20px 16px calc(var(--safe-bottom) + 20px); gap: 16px; }
+.progress-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.progress-bar-bg {
+  height: 8px;
+  background: var(--surface2);
+  border-radius: 4px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+.progress-nums {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text2);
+}
+.cat-list { display: flex; flex-direction: column; gap: 8px; }
+.cat-btn {
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius);
+  padding: 16px;
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.cat-btn:active { background: var(--surface2); }
+.cat-btn .cat-count {
+  font-size: 13px;
+  color: var(--text2);
+  white-space: nowrap;
+  margin-left: 12px;
+}
+.cat-btn .cat-progress {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.mode-btns {
+  display: flex;
+  gap: 8px;
+}
+.mode-btn {
+  flex: 1;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  padding: 14px;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.mode-btn:active { opacity: 0.8; }
+.mode-btn.secondary { background: var(--surface2); }
+.reset-btn {
+  background: none;
+  border: 1px solid var(--surface2);
+  border-radius: var(--radius);
+  padding: 12px;
+  color: var(--text2);
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+/* ===== QUIZ ===== */
+#quiz {
+  padding: 16px;
+  padding-bottom: calc(var(--safe-bottom) + 20px);
+  gap: 16px;
+}
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.quiz-cat {
+  font-size: 12px;
+  color: var(--accent2);
+  background: rgba(99, 102, 241, 0.15);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.quiz-counter { font-size: 13px; color: var(--text2); }
+.quiz-question {
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.answers { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+.answer-btn {
+  background: var(--surface);
+  border: 2px solid var(--surface2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  line-height: 1.4;
+}
+.answer-btn:active { background: var(--surface2); }
+.answer-btn.correct {
+  border-color: var(--green);
+  background: rgba(34, 197, 94, 0.12);
+}
+.answer-btn.wrong {
+  border-color: var(--red);
+  background: rgba(239, 68, 68, 0.12);
+}
+.answer-btn.reveal {
+  border-color: var(--green);
+  background: rgba(34, 197, 94, 0.08);
+}
+.answer-btn .letter {
+  font-weight: 700;
+  color: var(--accent2);
+  min-width: 20px;
+}
+.answer-btn.correct .letter { color: var(--green); }
+.answer-btn.wrong .letter { color: var(--red); }
+.answer-btn[disabled] { pointer-events: none; }
+.next-btn {
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  padding: 16px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: none;
+  transition: opacity 0.15s;
+}
+.next-btn.visible { display: block; }
+.next-btn:active { opacity: 0.8; }
+.back-btn {
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* ===== RESULTS ===== */
+#results {
+  padding: 20px 16px calc(var(--safe-bottom) + 20px);
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.result-icon { font-size: 64px; }
+.result-score {
+  font-size: 48px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.result-detail { color: var(--text2); font-size: 15px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1 id="headerTitle">Quiz Dietista</h1>
+  <div class="header-stats" id="headerStats">
+    <span><span class="dot dot-green"></span> <span id="statCorrect">0</span></span>
+    <span><span class="dot dot-red"></span> <span id="statWrong">0</span></span>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="home">
+  <div class="progress-card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-weight:700">Progresso totale</span>
+      <span id="progressPct" style="font-size:24px;font-weight:800;color:var(--accent2)">0%</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div class="progress-nums">
+      <span id="progressDone">0 completate</span>
+      <span id="progressTotal">0 totali</span>
+    </div>
+  </div>
+
+  <div class="mode-btns">
+    <button class="mode-btn" onclick="startQuiz('all')">Tutte</button>
+    <button class="mode-btn secondary" onclick="startQuiz('wrong')">Ripassa errori</button>
+  </div>
+
+  <div class="cat-list" id="catList"></div>
+
+  <button class="reset-btn" onclick="resetProgress()">Azzera progresso</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="screen" id="quiz">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">← Indietro</button>
+    <span class="quiz-counter" id="quizCounter"></span>
+  </div>
+  <span class="quiz-cat" id="quizCat"></span>
+  <div class="quiz-question" id="quizQuestion"></div>
+  <div class="answers" id="answers"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Prossima →</button>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div class="screen" id="results">
+  <div class="result-icon" id="resultIcon"></div>
+  <div class="result-score" id="resultScore"></div>
+  <div class="result-detail" id="resultDetail"></div>
+  <div class="mode-btns" style="width:100%">
+    <button class="mode-btn" onclick="goHome()">Home</button>
+    <button class="mode-btn secondary" onclick="startQuiz(lastMode, lastCat)">Rifai</button>
+  </div>
+</div>
+
+<script>
+let allQuestions = [];
+let categories = {};
+let progress = {};
+let currentQuiz = [];
+let currentIndex = 0;
+let sessionCorrect = 0;
+let sessionWrong = 0;
+let lastMode = 'all';
+let lastCat = null;
+
+const BATCH = 20;
+
+// Load
+async function init() {
+  progress = JSON.parse(localStorage.getItem('qd_progress') || '{}');
+  const res = await fetch('./quiz.json');
+  const data = await res.json();
+  allQuestions = data.domande;
+  categories = data.categorie;
+  renderHome();
+}
+
+function saveProgress() {
+  localStorage.setItem('qd_progress', JSON.stringify(progress));
+}
+
+// Home
+function renderHome() {
+  const done = Object.keys(progress).filter(id => progress[id].seen).length;
+  const total = allQuestions.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressDone').textContent = done + ' completate';
+  document.getElementById('progressTotal').textContent = total + ' totali';
+  document.getElementById('statCorrect').textContent = sessionCorrect;
+  document.getElementById('statWrong').textContent = sessionWrong;
+
+  const catList = document.getElementById('catList');
+  catList.innerHTML = '';
+
+  const catNames = Object.keys(categories).sort();
+  for (const cat of catNames) {
+    const catQs = allQuestions.filter(q => q.categoria === cat);
+    const catDone = catQs.filter(q => progress[q.id]?.seen).length;
+    const catCorrect = catQs.filter(q => progress[q.id]?.correct).length;
+    const pct = catQs.length ? Math.round(catDone / catQs.length * 100) : 0;
+
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.onclick = () => startQuiz('cat', cat);
+
+    let color = 'var(--text2)';
+    if (pct === 100) color = 'var(--green)';
+    else if (pct > 0) color = 'var(--orange)';
+
+    btn.innerHTML = `
+      <span style="flex:1">${cat}</span>
+      <span class="cat-count">${catDone}/${catQs.length}</span>
+      <span class="cat-progress" style="color:${color}">${pct}%</span>
+    `;
+    catList.appendChild(btn);
+  }
+}
+
+// Start quiz
+function startQuiz(mode, cat) {
+  lastMode = mode;
+  lastCat = cat;
+  let pool = [];
+
+  if (mode === 'cat' && cat) {
+    pool = allQuestions.filter(q => q.categoria === cat);
+  } else if (mode === 'wrong') {
+    pool = allQuestions.filter(q => progress[q.id] && !progress[q.id].correct);
+    if (pool.length === 0) {
+      alert('Nessun errore da ripassare!');
+      return;
+    }
+  } else {
+    pool = [...allQuestions];
+  }
+
+  // Shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  // Prioritize unseen, then wrong
+  pool.sort((a, b) => {
+    const pa = progress[a.id];
+    const pb = progress[b.id];
+    const sa = pa ? (pa.correct ? 2 : 1) : 0;
+    const sb = pb ? (pb.correct ? 2 : 1) : 0;
+    return sa - sb;
+  });
+
+  currentQuiz = pool.slice(0, BATCH);
+  currentIndex = 0;
+  sessionCorrect = 0;
+  sessionWrong = 0;
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentIndex >= currentQuiz.length) {
+    showResults();
+    return;
+  }
+
+  const q = currentQuiz[currentIndex];
+  document.getElementById('quizCat').textContent = q.categoria;
+  document.getElementById('quizCounter').textContent = `${currentIndex + 1} / ${currentQuiz.length}`;
+  document.getElementById('quizQuestion').textContent = q.domanda;
+
+  const answersDiv = document.getElementById('answers');
+  answersDiv.innerHTML = '';
+
+  const letters = Object.keys(q.risposte);
+  // Shuffle answer order
+  const shuffled = [...letters].sort(() => Math.random() - 0.5);
+
+  for (const letter of shuffled) {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="letter">${letter}</span><span>${q.risposte[letter]}</span>`;
+    btn.onclick = () => selectAnswer(q, letter, answersDiv);
+    answersDiv.appendChild(btn);
+  }
+
+  document.getElementById('nextBtn').classList.remove('visible');
+}
+
+function selectAnswer(q, chosen, container) {
+  const btns = container.querySelectorAll('.answer-btn');
+  btns.forEach(b => {
+    b.disabled = true;
+    const l = b.querySelector('.letter').textContent;
+    if (l === q.risposta_corretta) b.classList.add(l === chosen ? 'correct' : 'reveal');
+    else if (l === chosen) b.classList.add('wrong');
+  });
+
+  const isCorrect = chosen === q.risposta_corretta;
+  if (isCorrect) sessionCorrect++; else sessionWrong++;
+
+  progress[q.id] = { seen: true, correct: isCorrect, last: Date.now() };
+  saveProgress();
+
+  document.getElementById('statCorrect').textContent = sessionCorrect;
+  document.getElementById('statWrong').textContent = sessionWrong;
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function nextQuestion() {
+  currentIndex++;
+  renderQuestion();
+}
+
+function showResults() {
+  const total = currentQuiz.length;
+  const pct = Math.round(sessionCorrect / total * 100);
+
+  let icon = '🎯';
+  if (pct >= 90) icon = '🏆';
+  else if (pct >= 70) icon = '💪';
+  else if (pct < 50) icon = '📚';
+
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultScore').textContent = pct + '%';
+  document.getElementById('resultDetail').innerHTML =
+    `${sessionCorrect} corrette su ${total}<br>` +
+    `${sessionWrong} da ripassare`;
+
+  showScreen('results');
+  renderHome(); // Update progress in background
+}
+
+function goHome() {
+  showScreen('home');
+  renderHome();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('headerTitle').textContent =
+    id === 'quiz' ? 'Quiz' : id === 'results' ? 'Risultati' : 'Quiz Dietista';
+  window.scrollTo(0, 0);
+}
+
+function resetProgress() {
+  if (confirm('Azzerare tutto il progresso?')) {
+    progress = {};
+    saveProgress();
+    sessionCorrect = 0;
+    sessionWrong = 0;
+    renderHome();
+  }
+}
+
+// PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+
+init();
+</script>
+</body>
+</html>
